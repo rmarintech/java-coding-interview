@@ -25,7 +25,7 @@ The solutions are written in plain Java, with an emphasis on correctness, readab
 | 02 | [Transaction Fraud Detection](src/main/java/challenges/frauddetection2/TransactionFraudDetection.java) | Deduplication, nested maps, aggregation | Completed |
 | 03 | [User Session Analyzer](src/main/java/challenges/sessionanalyzer3/UserSessionAnalyzer.java) | Event ordering, session validation, date/time processing, ranking | Completed |
 | 04 | [Order Payment Reconciliation](src/main/java/challenges/orderpaymentreconciliation4/OrderPaymentReconciliation.java) | Data reconciliation, payment aggregation, sorting | Completed |
-| 05 | Order Lifecycle Analyzer | Event-driven state transitions, order validation, customer ranking | In progress |
+| 05 | [Order Lifecycle Analyzer](src/main/java/challenges/orderlifecycleanalyzer5/OrderLifecycleAnalyzer.java) | Event-driven state transitions, order validation, customer ranking | Completed |
 
 ### 01. Cross-Log Loan Analysis
 
@@ -61,15 +61,20 @@ Compare expected order amounts against the sum of their completed payments to id
 - Exclude payments for unknown orders from the reconciliation result.
 - Return inconsistent order IDs in ascending lexicographical order.
 
-### 05. Order Lifecycle Analyzer — In progress
+### 05. Order Lifecycle Analyzer
 
 Analyze unordered order lifecycle events to identify customers with successfully shipped orders.
 
-- Deduplicate events and process them by numerical sequence.
+- Deduplicate events by event ID and process events in numerical sequence for each order.
 - Validate state transitions: `CREATED → PAID → SHIPPED`, with cancellation permitted before shipment.
-- Ignore invalid transitions and events following a terminal state.
+- Ignore invalid transitions and events following a terminal state (`SHIPPED` or `CANCELLED`).
+- Retrieve the order amount exclusively from the `CREATED` event and count each shipped order only once.
 - Identify customers with at least two valid shipped orders and a total shipped amount of at least 1,000.
 - Rank customers by total shipped amount descending, then by user ID ascending.
+
+Expected output for the sample input: `[user3, user1, user2, user7]`.
+
+Time complexity: O(n log n); space complexity: O(n), where n is the number of events (assuming average-case hash map operations and bounded record sizes).
 
 ## Core Java concepts practiced
 
@@ -77,6 +82,7 @@ Analyze unordered order lifecycle events to identify customers with successfully
 |---|---|
 | `HashMap` | Efficient lookup, grouping and aggregation |
 | `HashSet` | Deduplication, membership checks and distinct values |
+| `TreeMap` | Maintaining events in ascending numerical sequence |
 | `ArrayList` and `List` | Collecting, processing and sorting records |
 | `Map.computeIfAbsent()` | Initializing grouped collections |
 | `Map.merge()` | Accumulating values by key |
@@ -97,7 +103,7 @@ src/main/java/challenges/
 │   └── UserSessionAnalyzer.java
 ├── orderpaymentreconciliation4/
 │   └── OrderPaymentReconciliation.java
-└── orderlifecycleanalyzer5/          # In progress
+└── orderlifecycleanalyzer5/
     └── OrderLifecycleAnalyzer.java
 ```
 
@@ -127,6 +133,7 @@ java -cp target/classes challenges.loananalysis1.CrossLogLoanAnalysis
 java -cp target/classes challenges.frauddetection2.TransactionFraudDetection
 java -cp target/classes challenges.sessionanalyzer3.UserSessionAnalyzer
 java -cp target/classes challenges.orderpaymentreconciliation4.OrderPaymentReconciliation
+java -cp target/classes challenges.orderlifecycleanalyzer5.OrderLifecycleAnalyzer
 ```
 
 ## Learning objectives
